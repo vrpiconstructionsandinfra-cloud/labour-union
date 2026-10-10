@@ -1568,6 +1568,12 @@ export interface SuperAgentIncentiveSummary {
   totalIncentives: number;
   thisMonthIncentives: number;
   ratePerWorker: number;
+  todayDailyIncome?: number;
+  todayActiveAgents?: number;
+  todayPresentWorkers?: number;
+  todayAgentAttendanceIncome?: number;
+  dailySuperAgentRate?: number;
+  dailyAgentRate?: number;
 }
 
 export interface AgentIncentiveListItem {
@@ -1588,6 +1594,9 @@ export interface AgentIncentiveListItem {
     employeeCode: string;
     date: string;
   } | null;
+  todayWorkersPresent?: number;
+  todayDailyIncome?: number;
+  dailyRatePerWorker?: number;
 }
 
 export interface AgentIncentiveDetails {
@@ -1607,6 +1616,9 @@ export interface AgentIncentiveDetails {
     incentiveRate: number;
     totalIncentive: number;
     thisMonthIncentive: number;
+    todayWorkersPresent?: number;
+    todayDailyIncome?: number;
+    dailyRatePerWorker?: number;
   };
   history: Array<{
     id: number;
@@ -1633,6 +1645,9 @@ export interface MyIncentiveSummary {
   myRegistrationIncentives: number;
   thisMonthIncentive: number;
   ratePerWorker: number;
+  todayWorkersPresent?: number;
+  todayDailyIncome?: number;
+  dailyRatePerWorker?: number;
 }
 
 export const fetchIncentivesSummaryApi = async (): Promise<SuperAgentIncentiveSummary> => {

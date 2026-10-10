@@ -339,9 +339,9 @@ export const Header: React.FC<HeaderProps> = ({
     switch (activeTab) {
       case 'dashboard': return 'Dashboard Overview';
       case 'sites': return 'Sites Directory';
-      case 'admins': return 'Super Admin Management';
-      case 'admin_portal': return 'Super Admin Portal';
-      case 'create_admin': return 'Create Super Admin';
+      case 'admins': return 'Super Agent Management';
+      case 'admin_portal': return 'Super Agent Portal';
+      case 'create_admin': return 'Create Super Agent';
       case 'agents': return 'Agent Roster';
       case 'support_agents': return 'Customer Support > Support Agents';
       case 'workers': return 'Worker Directory';

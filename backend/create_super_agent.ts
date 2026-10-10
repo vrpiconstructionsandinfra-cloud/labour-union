@@ -21,8 +21,8 @@ const prisma = new PrismaClient({ adapter });
 async function main() {
   console.log("Upserting Super Agent user...");
 
-  const email = "satishgoudarcr@gmail.com";
-  const rawPassword = "satish@123";
+  const email = "sandeepkumar.pikili@vrpigroup.co.in";
+  const rawPassword = "Sandeep@7195";
   const hashedPassword = await bcrypt.hash(rawPassword, 10);
 
   const superAgent = await prisma.user.upsert({
@@ -30,11 +30,11 @@ async function main() {
     update: {
       password: hashedPassword,
       role: UserRole.SUPER_AGENT,
-      name: "Satish Goud",
+      name: "Pikili Sandeep Kumar",
       status: UserStatus.ACTIVE,
     },
     create: {
-      name: "Satish Goud",
+      name: "Pikili Sandeep Kumar",
       email: email.toLowerCase(),
       password: hashedPassword,
       phone: "+91 9876543210",

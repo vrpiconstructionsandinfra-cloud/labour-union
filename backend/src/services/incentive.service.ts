@@ -2,6 +2,15 @@ import prisma from "../config/prisma";
 import ExcelJS from "exceljs";
 
 export const INCENTIVE_RATE_PER_WORKER = 25.0;
+export const DAILY_AGENT_RATE_PER_WORKER = 25.0; // ₹25 per head * no. of workers (successful attendance)
+export const DAILY_SUPER_AGENT_RATE_PER_AGENT = 15.0; // ₹15 per head * no. of agents (attendance recorded)
+
+export const getTodayDateRange = () => {
+  const now = new Date();
+  const todayStart = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0));
+  const todayEnd = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999));
+  return { todayStart, todayEnd };
+};
 
 /**
  * Ensure all workers assigned to an agent have their ₹25 registration incentive record in DB
@@ -49,34 +58,67 @@ export const getSuperAgentIncentivesSummary = async () => {
 
   const now = new Date();
   const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+  const { todayStart, todayEnd } = getTodayDateRange();
 
-  const [totalAgents, totalWorkersRegistered, totalIncentivesAgg, thisMonthIncentivesAgg] =
-    await Promise.all([
-      prisma.user.count({
-        where: { role: "AGENT", status: "ACTIVE" },
-      }),
-      prisma.user.count({
-        where: { role: "WORKER" },
-      }),
-      prisma.workerRegistrationIncentive.aggregate({
-        where: { status: "CREDITED" },
-        _sum: { amount: true },
-        _count: { id: true },
-      }),
-      prisma.workerRegistrationIncentive.aggregate({
-        where: {
-          status: "CREDITED",
-          createdAt: {
-            gte: startOfMonth,
-          },
+  const [
+    totalAgents,
+    totalWorkersRegistered,
+    totalIncentivesAgg,
+    thisMonthIncentivesAgg,
+    todayAttendanceRecords,
+  ] = await Promise.all([
+    prisma.user.count({
+      where: { role: "AGENT", status: "ACTIVE" },
+    }),
+    prisma.user.count({
+      where: { role: "WORKER" },
+    }),
+    prisma.workerRegistrationIncentive.aggregate({
+      where: { status: "CREDITED" },
+      _sum: { amount: true },
+      _count: { id: true },
+    }),
+    prisma.workerRegistrationIncentive.aggregate({
+      where: {
+        status: "CREDITED",
+        createdAt: {
+          gte: startOfMonth,
         },
-        _sum: { amount: true },
-        _count: { id: true },
-      }),
-    ]);
+      },
+      _sum: { amount: true },
+      _count: { id: true },
+    }),
+    prisma.attendance.findMany({
+      where: {
+        date: { gte: todayStart, lte: todayEnd },
+        status: { in: ["PRESENT", "HALF_DAY"] },
+      },
+      select: {
+        workerId: true,
+        worker: { select: { assignedAgentId: true } },
+      },
+    }),
+  ]);
 
   const totalIncentives = totalIncentivesAgg._sum.amount ?? (totalIncentivesAgg._count.id * INCENTIVE_RATE_PER_WORKER);
   const thisMonthIncentives = thisMonthIncentivesAgg._sum.amount ?? 0;
+
+  // Distinct workers with successful attendance recorded today
+  const todayPresentWorkerIds = new Set(todayAttendanceRecords.map((a) => a.workerId));
+  const todayPresentWorkers = todayPresentWorkerIds.size;
+
+  // Distinct agents whose workers recorded attendance today
+  const todayActiveAgentIds = new Set(
+    todayAttendanceRecords
+      .map((a) => a.worker?.assignedAgentId)
+      .filter((id): id is number => typeof id === "number" && id > 0)
+  );
+  const todayActiveAgents = todayActiveAgentIds.size;
+
+  // Super Agent = 15 per head * no. of agents with attendance recorded
+  const todayDailyIncome = todayActiveAgents * DAILY_SUPER_AGENT_RATE_PER_AGENT;
+  // Field Agents = 25 per head * no. of workers with successful attendance
+  const todayAgentAttendanceIncome = todayPresentWorkers * DAILY_AGENT_RATE_PER_WORKER;
 
   return {
     totalAgents,
@@ -84,6 +126,12 @@ export const getSuperAgentIncentivesSummary = async () => {
     totalIncentives,
     thisMonthIncentives,
     ratePerWorker: INCENTIVE_RATE_PER_WORKER,
+    todayDailyIncome,
+    todayActiveAgents,
+    todayPresentWorkers,
+    todayAgentAttendanceIncome,
+    dailySuperAgentRate: DAILY_SUPER_AGENT_RATE_PER_AGENT,
+    dailyAgentRate: DAILY_AGENT_RATE_PER_WORKER,
   };
 };
 
@@ -194,6 +242,32 @@ export const getAgentIncentivesList = async (query: {
     }),
   ]);
 
+  const { todayStart, todayEnd } = getTodayDateRange();
+  const agentIds = agents.map((a) => a.id);
+
+  const todayWorkerAttendances = await prisma.attendance.findMany({
+    where: {
+      date: { gte: todayStart, lte: todayEnd },
+      status: { in: ["PRESENT", "HALF_DAY"] },
+      worker: { assignedAgentId: { in: agentIds } },
+    },
+    select: {
+      workerId: true,
+      worker: { select: { assignedAgentId: true } },
+    },
+  });
+
+  const todayWorkersByAgent = new Map<number, Set<number>>();
+  for (const att of todayWorkerAttendances) {
+    const aId = att.worker?.assignedAgentId;
+    if (aId) {
+      if (!todayWorkersByAgent.has(aId)) {
+        todayWorkersByAgent.set(aId, new Set<number>());
+      }
+      todayWorkersByAgent.get(aId)!.add(att.workerId);
+    }
+  }
+
   const items = agents.map((agent) => {
     const allIncentives = agent.registrationIncentivesEarned || [];
     
@@ -229,6 +303,10 @@ export const getAgentIncentivesList = async (query: {
         }
       : null;
 
+    // Daily Income: ₹25 per worker attending today
+    const todayWorkersPresent = todayWorkersByAgent.get(agent.id)?.size || 0;
+    const todayDailyIncome = todayWorkersPresent * DAILY_AGENT_RATE_PER_WORKER;
+
     return {
       agentId: agent.id,
       name: agent.name,
@@ -243,6 +321,9 @@ export const getAgentIncentivesList = async (query: {
       totalIncentive,
       thisMonthIncentive,
       lastWorkerAdded,
+      todayWorkersPresent,
+      todayDailyIncome,
+      dailyRatePerWorker: DAILY_AGENT_RATE_PER_WORKER,
     };
   });
 
@@ -349,6 +430,18 @@ export const getAgentIncentiveDetails = async (agentId: number, page = 1, limit 
     status: item.status,
   }));
 
+  const { todayStart, todayEnd } = getTodayDateRange();
+  const todayWorkerAttendances = await prisma.attendance.findMany({
+    where: {
+      date: { gte: todayStart, lte: todayEnd },
+      status: { in: ["PRESENT", "HALF_DAY"] },
+      worker: { assignedAgentId: agentId },
+    },
+    select: { workerId: true },
+  });
+  const todayWorkersPresent = new Set(todayWorkerAttendances.map((a) => a.workerId)).size;
+  const todayDailyIncome = todayWorkersPresent * DAILY_AGENT_RATE_PER_WORKER;
+
   return {
     agent: {
       id: agent.id,
@@ -366,6 +459,9 @@ export const getAgentIncentiveDetails = async (agentId: number, page = 1, limit 
       incentiveRate: INCENTIVE_RATE_PER_WORKER,
       totalIncentive,
       thisMonthIncentive,
+      todayWorkersPresent,
+      todayDailyIncome,
+      dailyRatePerWorker: DAILY_AGENT_RATE_PER_WORKER,
     },
     history,
     pagination: {
@@ -385,8 +481,9 @@ export const getMyAgentIncentiveSummary = async (agentId: number) => {
 
   const now = new Date();
   const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+  const { todayStart, todayEnd } = getTodayDateRange();
 
-  const [totalCount, totalIncentiveAgg, thisMonthIncentiveAgg] = await Promise.all([
+  const [totalCount, totalIncentiveAgg, thisMonthIncentiveAgg, todayWorkerAttendances] = await Promise.all([
     prisma.workerRegistrationIncentive.count({
       where: { agentId, status: "CREDITED" },
     }),
@@ -398,16 +495,29 @@ export const getMyAgentIncentiveSummary = async (agentId: number) => {
       where: { agentId, status: "CREDITED", createdAt: { gte: startOfMonth } },
       _sum: { amount: true },
     }),
+    prisma.attendance.findMany({
+      where: {
+        date: { gte: todayStart, lte: todayEnd },
+        status: { in: ["PRESENT", "HALF_DAY"] },
+        worker: { assignedAgentId: agentId },
+      },
+      select: { workerId: true },
+    }),
   ]);
 
   const totalIncentive = totalIncentiveAgg._sum.amount ?? (totalCount * INCENTIVE_RATE_PER_WORKER);
   const thisMonthIncentive = thisMonthIncentiveAgg._sum.amount ?? 0;
+  const todayWorkersPresent = new Set(todayWorkerAttendances.map((a) => a.workerId)).size;
+  const todayDailyIncome = todayWorkersPresent * DAILY_AGENT_RATE_PER_WORKER;
 
   return {
     myWorkersRegistered: totalCount,
     myRegistrationIncentives: totalIncentive,
     thisMonthIncentive,
     ratePerWorker: INCENTIVE_RATE_PER_WORKER,
+    todayWorkersPresent,
+    todayDailyIncome,
+    dailyRatePerWorker: DAILY_AGENT_RATE_PER_WORKER,
   };
 };
 
@@ -484,9 +594,34 @@ export const generateAgentIncentivesExcelBuffer = async (): Promise<Buffer> => {
     views: [{ state: "frozen", ySplit: 2 }],
   });
 
-  sheet1.mergeCells("A1:I1");
+  const { todayStart, todayEnd } = getTodayDateRange();
+  const agentIds = agents.map((a) => a.id);
+  const todayWorkerAttendances = await prisma.attendance.findMany({
+    where: {
+      date: { gte: todayStart, lte: todayEnd },
+      status: { in: ["PRESENT", "HALF_DAY"] },
+      worker: { assignedAgentId: { in: agentIds } },
+    },
+    select: {
+      workerId: true,
+      worker: { select: { assignedAgentId: true } },
+    },
+  });
+
+  const todayWorkersByAgent = new Map<number, Set<number>>();
+  for (const att of todayWorkerAttendances) {
+    const aId = att.worker?.assignedAgentId;
+    if (aId) {
+      if (!todayWorkersByAgent.has(aId)) {
+        todayWorkersByAgent.set(aId, new Set<number>());
+      }
+      todayWorkersByAgent.get(aId)!.add(att.workerId);
+    }
+  }
+
+  sheet1.mergeCells("A1:K1");
   const titleCell1 = sheet1.getCell("A1");
-  titleCell1.value = `Labor Union Management — Worker Registration Incentive Summary (Generated: ${now.toLocaleDateString("en-IN")})`;
+  titleCell1.value = `Labor Union Management — Worker Registration & Daily Attendance Income Summary (Generated: ${now.toLocaleDateString("en-IN")})`;
   titleCell1.font = { name: "Calibri", size: 12, bold: true, color: { argb: "FFFFFFFF" } };
   titleCell1.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF0F172A" } };
   titleCell1.alignment = { vertical: "middle", horizontal: "left", indent: 1 };
@@ -498,8 +633,10 @@ export const generateAgentIncentivesExcelBuffer = async (): Promise<Buffer> => {
     "Phone Number",
     "Status",
     "Workers Added",
+    "Today Attended",
+    "Today Daily Income (₹)",
     "Rate Per Worker",
-    "Total Incentive (₹)",
+    "Total Reg. Incentive (₹)",
     "Current Month (₹)",
     "Last Worker Added Date",
   ];
@@ -532,12 +669,17 @@ export const generateAgentIncentivesExcelBuffer = async (): Promise<Buffer> => {
       ? new Date(incentives[0].createdAt).toLocaleDateString("en-IN")
       : "—";
 
+    const todayWorkersPresent = todayWorkersByAgent.get(agent.id)?.size || 0;
+    const todayDailyIncome = todayWorkersPresent * DAILY_AGENT_RATE_PER_WORKER;
+
     const row = sheet1.addRow([
       agent.name,
       agent.employeeCode || `AGT-00${agent.id}`,
       agent.phone || "—",
       agent.status,
       workersAdded,
+      todayWorkersPresent,
+      todayDailyIncome,
       INCENTIVE_RATE_PER_WORKER,
       totalIncentive,
       thisMonth,
@@ -560,7 +702,7 @@ export const generateAgentIncentivesExcelBuffer = async (): Promise<Buffer> => {
       } else if (colNumber === 5 || colNumber === 6) {
         cell.alignment = { vertical: "middle", horizontal: "right" };
         cell.numFmt = "#,##0";
-      } else if (colNumber === 7 || colNumber === 8) {
+      } else if (colNumber === 7 || colNumber === 9 || colNumber === 10) {
         cell.alignment = { vertical: "middle", horizontal: "right" };
         cell.numFmt = "₹#,##0.00";
       } else {
@@ -576,7 +718,9 @@ export const generateAgentIncentivesExcelBuffer = async (): Promise<Buffer> => {
     { width: 12 },
     { width: 15 },
     { width: 16 },
-    { width: 18 },
+    { width: 22 },
+    { width: 16 },
+    { width: 20 },
     { width: 18 },
     { width: 22 },
   ];

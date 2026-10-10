@@ -1,5 +1,6 @@
 import React from 'react';
 import { SearchX, Plus, RefreshCw, Database } from 'lucide-react';
+import './ListHeader.css';
 
 interface ListEmptyStateProps {
   title?: string;

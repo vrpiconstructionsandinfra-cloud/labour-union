@@ -593,7 +593,7 @@ export const CreateAdminPage: React.FC<CreateAdminPageProps> = ({
               }}
             >
               <ArrowLeft size={16} />
-              <span>Back to Super Admins</span>
+              <span>Back to Super Agents</span>
             </button>
 
             {onOpenAdminPortal && (
@@ -615,7 +615,7 @@ export const CreateAdminPage: React.FC<CreateAdminPageProps> = ({
               onClick={resetForm}
             >
               <UserPlus size={16} />
-              <span>Add Another Super Admin</span>
+              <span>Add Another Super Agent</span>
             </button>
           </div>
         </div>
@@ -633,7 +633,7 @@ export const CreateAdminPage: React.FC<CreateAdminPageProps> = ({
           onClick={() => onNavigateTab && onNavigateTab('admins')}
         >
           <ArrowLeft size={15} />
-          <span>Back to Super Admins</span>
+          <span>Back to Super Agents</span>
         </button>
 
         <div className="create-admin-header">
@@ -642,10 +642,10 @@ export const CreateAdminPage: React.FC<CreateAdminPageProps> = ({
               <span className="create-admin-title-icon">
                 <Shield size={22} />
               </span>
-              <span>Register New Super Admin</span>
+              <span>Register New Super Agent</span>
             </h1>
             <p>
-              Add a super admin to supervise field agents, oversee construction sites, and monitor daily labor attendance.
+              Add a super agent to supervise field agents, oversee construction sites, and monitor daily labor attendance.
             </p>
           </div>
         </div>

@@ -34,6 +34,7 @@ import { AdminAgentCreateModal } from '../components/AdminAgentCreateModal';
 import { AdminAssignExistingAgentModal } from '../components/AdminAssignExistingAgentModal';
 import { AdminWorkerRosterModal } from '../components/AdminWorkerRosterModal';
 import { DeleteConfirmModal } from '../components/DeleteConfirmModal';
+import { ListEmptyState } from '../components/common';
 import './AdminPortal.css';
 
 interface AdminsPageProps {
@@ -192,7 +193,7 @@ export const AdminsPage: React.FC<AdminsPageProps> = ({
 
           <div className="hierarchy-breadcrumbs">
             <span className="hierarchy-node">
-              <Shield size={13} color="#2563EB" /> Super Admin
+              <Shield size={13} color="#2563EB" /> Super Agent
             </span>
             <ChevronRight size={13} color="#94A3B8" />
             <span className="hierarchy-node active">
@@ -592,7 +593,7 @@ export const AdminsPage: React.FC<AdminsPageProps> = ({
   }
 
   // =========================================================================
-  // VIEW 2: ALL ADMINISTRATORS OVERVIEW (SUPER ADMIN LIST)
+  // VIEW 2: ALL ADMINISTRATORS OVERVIEW (SUPER AGENT LIST)
   // =========================================================================
   return (
     <div className="admin-portal-container">
@@ -603,9 +604,9 @@ export const AdminsPage: React.FC<AdminsPageProps> = ({
             <Shield size={20} />
           </div>
           <div className="admin-hero-text">
-            <h1>Super Admin Management</h1>
+            <h1>Super Agent Management</h1>
             <p>
-              Super Admin Control • Super Admin → Agents → Workers Master Hierarchy
+              Super Agent Control • Super Agent → Agents → Workers Master Hierarchy
             </p>
           </div>
         </div>
@@ -613,10 +614,10 @@ export const AdminsPage: React.FC<AdminsPageProps> = ({
           <button
             className="btn-primary-admin"
             onClick={() => onNavigateTab ? onNavigateTab('create_admin') : setIsCreateAdminOpen(true)}
-            style={{ background: '#3B82F6', boxShadow: '0 4px 14px rgba(59, 130, 246, 0.3)' }}
+            style={{ background: '#2563EB', boxShadow: '0 2px 8px rgba(37, 99, 235, 0.25)' }}
           >
             <Plus size={15} />
-            <span>Create New Super Admin</span>
+            <span>Add Super Agent</span>
           </button>
         </div>
       </div>
@@ -625,11 +626,11 @@ export const AdminsPage: React.FC<AdminsPageProps> = ({
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
         <div className="hierarchy-breadcrumbs">
           <span className="hierarchy-node active">
-            <Shield size={12} color="#2563EB" /> Super Admin
+            <Shield size={12} color="#2563EB" /> Super Agent
           </span>
           <ChevronRight size={12} color="#94A3B8" />
           <span className="hierarchy-node">
-            <Shield size={12} /> {totalAdminsCount} Super Admins
+            <Shield size={12} /> {totalAdminsCount} Super Agents
           </span>
           <ChevronRight size={12} color="#94A3B8" />
           <span className="hierarchy-node">
@@ -642,7 +643,7 @@ export const AdminsPage: React.FC<AdminsPageProps> = ({
         </div>
 
         <span style={{ fontSize: '11.5px', color: 'var(--text-secondary)' }}>
-          Click any Super Admin below to inspect their supervised agents and workers
+          Click any Super Agent below to inspect their supervised agents and workers
         </span>
       </div>
 
@@ -653,9 +654,9 @@ export const AdminsPage: React.FC<AdminsPageProps> = ({
             <Shield size={18} />
           </div>
           <div className="admin-stat-content">
-            <span className="admin-stat-label">Super Admins</span>
+            <span className="admin-stat-label">Super Agents</span>
             <span className="admin-stat-value">{totalAdminsCount}</span>
-            <span className="admin-stat-subtext">Active Regional Super Admins</span>
+            <span className="admin-stat-subtext">Active Regional Super Agents</span>
           </div>
         </div>
 
@@ -664,7 +665,7 @@ export const AdminsPage: React.FC<AdminsPageProps> = ({
             <Users size={18} />
           </div>
           <div className="admin-stat-content">
-            <span className="admin-stat-label">Agents Under Super Admins</span>
+            <span className="admin-stat-label">Agents Under Super Agents</span>
             <span className="admin-stat-value">{totalAgentsUnderAdmins}</span>
             <span className="admin-stat-subtext">Field Supervisors</span>
           </div>
@@ -688,7 +689,7 @@ export const AdminsPage: React.FC<AdminsPageProps> = ({
           <Search size={15} color="#94A3B8" />
           <input
             type="text"
-            placeholder="Search super admins by name, employee code, area, or contact..."
+            placeholder="Search super agents by name, employee code, area, or contact..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
           />
@@ -700,29 +701,20 @@ export const AdminsPage: React.FC<AdminsPageProps> = ({
         {isLoading ? (
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '40px 0', gap: '10px' }}>
             <Loader2 size={26} className="animate-spin" color="#2563EB" />
-            <span style={{ fontSize: '12px', color: '#64748B' }}>Loading super admins...</span>
+            <span style={{ fontSize: '12px', color: '#64748B' }}>Loading super agents...</span>
           </div>
         ) : filteredAdmins.length === 0 ? (
-          <div style={{ textAlign: 'center', padding: '44px 20px', color: '#64748B' }}>
-            <Shield size={34} style={{ margin: '0 auto 10px', opacity: 0.3 }} />
-            <h3 style={{ margin: 0, fontSize: '14px', fontWeight: 600 }}>No Super Admins Found</h3>
-            <p style={{ margin: '4px 0 14px', fontSize: '12px' }}>
-              Create a super admin to manage and monitor field agents in local areas.
-            </p>
-            <button
-              className="btn-primary-admin"
-              style={{ margin: '0 auto', fontSize: '12px', padding: '7px 14px' }}
-              onClick={() => onNavigateTab ? onNavigateTab('create_admin') : setIsCreateAdminOpen(true)}
-            >
-              <Plus size={14} />
-              <span>Create First Super Admin</span>
-            </button>
-          </div>
+          <ListEmptyState
+            isSearchOrFilter={Boolean(searchTerm)}
+            onClearFilters={() => setSearchTerm('')}
+            primaryActionLabel="Add Super Agent"
+            onPrimaryAction={() => onNavigateTab ? onNavigateTab('create_admin') : setIsCreateAdminOpen(true)}
+          />
         ) : (
           <table className="admins-table">
             <thead>
               <tr>
-                <th>Super Admin</th>
+                <th>Super Agent</th>
                 <th>Employee Code</th>
                 <th>Contact</th>
                 <th>Area Jurisdiction</th>

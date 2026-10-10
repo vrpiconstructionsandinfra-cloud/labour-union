@@ -34,13 +34,13 @@ async function main() {
   await prisma.site.deleteMany().catch(() => {});
   await prisma.user.deleteMany().catch(() => {});
 
-  const hashedPassword = await bcrypt.hash("satish@123", 10);
+  const hashedPassword = await bcrypt.hash("Sandeep@7195", 10);
 
   // Create single clean Super Agent account
   const superAgent = await prisma.user.create({
     data: {
-      name: "Satish Goud",
-      email: "satishgoudarcr@gmail.com",
+      name: "Pikili Sandeep Kumar",
+      email: "sandeepkumar.pikili@vrpigroup.co.in",
       password: hashedPassword,
       phone: "+91 9876543210",
       role: UserRole.SUPER_AGENT,
@@ -54,7 +54,7 @@ async function main() {
   console.log("-----------------------------------------");
   console.log("Super Agent Account:");
   console.log(`Email: ${superAgent.email}`);
-  console.log("Password: satish@123");
+  console.log("Password: Sandeep@7195");
   console.log("-----------------------------------------");
 }
 

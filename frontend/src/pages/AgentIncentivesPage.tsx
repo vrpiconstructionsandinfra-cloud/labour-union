@@ -17,7 +17,9 @@ import {
   FileSpreadsheet,
   ArrowRight,
   HardHat,
-  UserPlus
+  UserPlus,
+  Shield,
+  CalendarCheck
 } from 'lucide-react';
 import {
   fetchIncentivesSummaryApi,
@@ -180,11 +182,15 @@ export const AgentIncentivesPage: React.FC<AgentIncentivesPageProps> = ({
     socket.on('incentive:credited', handleIncentiveUpdate);
     socket.on('incentive:updated', handleIncentiveUpdate);
     socket.on('worker:registered', handleIncentiveUpdate);
+    socket.on('attendance:updated', handleIncentiveUpdate);
+    socket.on('attendance:staff:updated', handleIncentiveUpdate);
 
     return () => {
       socket.off('incentive:credited', handleIncentiveUpdate);
       socket.off('incentive:updated', handleIncentiveUpdate);
       socket.off('worker:registered', handleIncentiveUpdate);
+      socket.off('attendance:updated', handleIncentiveUpdate);
+      socket.off('attendance:staff:updated', handleIncentiveUpdate);
     };
   }, [isAgent, user?.id, selectedAgentId, detailsPage]);
 
@@ -290,6 +296,31 @@ export const AgentIncentivesPage: React.FC<AgentIncentivesPageProps> = ({
               <RefreshCw size={15} />
               <span className="hide-on-mobile">Refresh</span>
             </button>
+          </div>
+        </div>
+
+        {/* ── Per Day Income Highlight Banner (Daily Attendance) ── */}
+        <div className="daily-income-grid" style={{ marginBottom: '16px' }}>
+          <div className="daily-income-card agent" style={{ gridColumn: '1 / -1' }}>
+            <div className="daily-income-left">
+              <div className="daily-income-icon-wrap">
+                <CalendarCheck size={26} />
+              </div>
+              <div>
+                <div className="daily-income-title">
+                  <span>Today's Per Day Attendance Income</span>
+                </div>
+                <div className="daily-income-amount">
+                  {myLoading ? <Loader2 size={20} className="spinner" /> : `₹${(mySummary?.todayDailyIncome || 0).toLocaleString('en-IN')}`}
+                </div>
+                <div className="daily-income-formula">
+                  ₹25 per head × {mySummary?.todayWorkersPresent || 0} of your enrolled workers marked successfully present today
+                </div>
+              </div>
+            </div>
+            <span className="daily-income-tag">
+              ₹25 per worker attendance
+            </span>
           </div>
         </div>
 
@@ -577,9 +608,9 @@ export const AgentIncentivesPage: React.FC<AgentIncentivesPageProps> = ({
             <Coins size={24} color="#EA580C" />
           </div>
           <div>
-            <h1 className="incentives-page-title">Agent Incentives</h1>
+            <h1 className="incentives-page-title">Agent Incentives & Daily Income</h1>
             <p className="incentives-page-subtitle">
-              Track worker registrations and Worker Registration Incentives earned by field agents.
+              Track per day income (Agent ₹25/worker, Super Agent ₹15/agent) and worker registration incentives.
             </p>
           </div>
         </div>
@@ -621,6 +652,49 @@ export const AgentIncentivesPage: React.FC<AgentIncentivesPageProps> = ({
           <span>{exportError}</span>
         </div>
       )}
+
+      {/* ── Per Day Income Section (Attendance-Based Daily Earnings) ── */}
+      <div className="daily-income-grid">
+        <div className="daily-income-card super-agent">
+          <div className="daily-income-left">
+            <div className="daily-income-icon-wrap">
+              <Shield size={24} />
+            </div>
+            <div>
+              <div className="daily-income-title">
+                <span>Super Agent Today Income</span>
+              </div>
+              <div className="daily-income-amount">
+                {summaryLoading ? <Loader2 size={20} className="spinner" /> : `₹${(summary?.todayDailyIncome || 0).toLocaleString('en-IN')}`}
+              </div>
+              <div className="daily-income-formula">
+                ₹15 per head × {summary?.todayActiveAgents || 0} agents with worker attendance recorded today
+              </div>
+            </div>
+          </div>
+          <span className="daily-income-tag">₹15 / Active Agent</span>
+        </div>
+
+        <div className="daily-income-card agent">
+          <div className="daily-income-left">
+            <div className="daily-income-icon-wrap">
+              <CalendarCheck size={24} />
+            </div>
+            <div>
+              <div className="daily-income-title">
+                <span>Field Agents Today Income</span>
+              </div>
+              <div className="daily-income-amount">
+                {summaryLoading ? <Loader2 size={20} className="spinner" /> : `₹${(summary?.todayAgentAttendanceIncome || 0).toLocaleString('en-IN')}`}
+              </div>
+              <div className="daily-income-formula">
+                ₹25 per head × {summary?.todayPresentWorkers || 0} workers successfully attended today
+              </div>
+            </div>
+          </div>
+          <span className="daily-income-tag">₹25 / Attending Worker</span>
+        </div>
+      </div>
 
       {/* ── Top Summary KPI Cards (Responsive 4-col -> 2-col -> 1-col) ── */}
       <div className="incentives-summary-grid">
@@ -766,7 +840,9 @@ export const AgentIncentivesPage: React.FC<AgentIncentivesPageProps> = ({
                     <th>Agent ID</th>
                     <th>Phone Number</th>
                     <th style={{ textAlign: 'center' }}>Workers Added</th>
-                    <th style={{ textAlign: 'center' }}>Incentive Rate</th>
+                    <th style={{ textAlign: 'center' }}>Today Attended</th>
+                    <th style={{ textAlign: 'right' }}>Today Daily Income</th>
+                    <th style={{ textAlign: 'center' }}>Reg. Rate</th>
                     <th style={{ textAlign: 'right' }}>Total Incentive</th>
                     <th style={{ textAlign: 'right' }}>This Month</th>
                     <th>Status</th>
@@ -804,6 +880,20 @@ export const AgentIncentivesPage: React.FC<AgentIncentivesPageProps> = ({
                           <UserCheck size={13} />
                           <strong>{agent.workersAdded}</strong>
                         </span>
+                      </td>
+
+                      <td style={{ textAlign: 'center' }}>
+                        <span className="badge-today-attended">
+                          <UserCheck size={12} />
+                          <strong>{agent.todayWorkersPresent || 0}</strong>
+                        </span>
+                      </td>
+
+                      <td style={{ textAlign: 'right' }}>
+                        <span className="amount-today-income">
+                          ₹{(agent.todayDailyIncome || 0).toLocaleString('en-IN')}
+                        </span>
+                        <span className="sub-formula-text">₹25/head</span>
                       </td>
 
                       <td style={{ textAlign: 'center' }}>
@@ -892,6 +982,19 @@ export const AgentIncentivesPage: React.FC<AgentIncentivesPageProps> = ({
                     <div className="mobile-stat-row">
                       <span className="mobile-stat-label">Phone:</span>
                       <span className="mobile-stat-val">{agent.phone}</span>
+                    </div>
+                    <div className="mobile-stat-row">
+                      <span className="mobile-stat-label">Today Attended:</span>
+                      <span className="mobile-stat-val" style={{ fontWeight: 800, color: '#059669' }}>
+                        {agent.todayWorkersPresent || 0} workers
+                      </span>
+                    </div>
+                    <div className="mobile-stat-row">
+                      <span className="mobile-stat-label">Today Daily Income:</span>
+                      <span className="mobile-stat-val amount-today-income">
+                        ₹{(agent.todayDailyIncome || 0).toLocaleString('en-IN')}
+                        <span className="sub-formula-text" style={{ display: 'inline', marginLeft: '4px' }}>(₹25/head)</span>
+                      </span>
                     </div>
                     <div className="mobile-stat-row">
                       <span className="mobile-stat-label">Workers Added:</span>
@@ -1029,6 +1132,16 @@ export const AgentIncentivesPage: React.FC<AgentIncentivesPageProps> = ({
                 {/* Mini Summary Cards */}
                 <div className="drawer-stats-row">
                   <div className="drawer-stat-card">
+                    <span className="d-stat-label">Today Attended</span>
+                    <h3 className="d-stat-val text-green">{agentDetails.summary.todayWorkersPresent || 0}</h3>
+                  </div>
+                  <div className="drawer-stat-card">
+                    <span className="d-stat-label">Today Daily Income</span>
+                    <h3 className="d-stat-val text-green">
+                      ₹{(agentDetails.summary.todayDailyIncome || 0).toLocaleString('en-IN')}
+                    </h3>
+                  </div>
+                  <div className="drawer-stat-card">
                     <span className="d-stat-label">Workers Registered</span>
                     <h3 className="d-stat-val">{agentDetails.summary.workersRegistered}</h3>
                   </div>
@@ -1037,15 +1150,9 @@ export const AgentIncentivesPage: React.FC<AgentIncentivesPageProps> = ({
                     <h3 className="d-stat-val text-orange">₹{agentDetails.summary.incentiveRate}</h3>
                   </div>
                   <div className="drawer-stat-card">
-                    <span className="d-stat-label">Total Earned</span>
-                    <h3 className="d-stat-val text-green">
-                      ₹{agentDetails.summary.totalIncentive.toLocaleString('en-IN')}
-                    </h3>
-                  </div>
-                  <div className="drawer-stat-card">
-                    <span className="d-stat-label">This Month</span>
+                    <span className="d-stat-label">Total Reg. Earned</span>
                     <h3 className="d-stat-val text-blue">
-                      ₹{agentDetails.summary.thisMonthIncentive.toLocaleString('en-IN')}
+                      ₹{agentDetails.summary.totalIncentive.toLocaleString('en-IN')}
                     </h3>
                   </div>
                 </div>
