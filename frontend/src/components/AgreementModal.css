@@ -1,0 +1,375 @@
+.agreement-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.65);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1200;
+  padding: 20px;
+}
+
+.agreement-modal-shell {
+  width: 100%;
+  max-width: 740px;
+  max-height: min(82vh, 650px);
+  background: #ffffff;
+  border-radius: 16px;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.28);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid #e2e8f0;
+}
+
+.agreement-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 18px;
+  background: #0f172a;
+  color: #ffffff;
+  border-bottom: 1px solid #1e293b;
+}
+
+.agreement-header-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.agreement-header-logo {
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  background: #ffffff;
+  overflow: hidden;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.agreement-header-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.agreement-header-brand h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.agreement-header-brand p {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: #94a3b8;
+}
+
+.agreement-close-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.08);
+  color: #e2e8f0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.agreement-close-btn:hover {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.agreement-modal-body {
+  padding: 14px;
+  background: #f1f5f9;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.agreement-paper {
+  position: relative;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  padding: 16px 18px;
+  overflow: hidden;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+}
+
+.agreement-watermark-logo {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 340px;
+  max-width: 70%;
+  opacity: 0.09;
+  pointer-events: none;
+  user-select: none;
+  z-index: 0;
+}
+
+.agreement-paper-content {
+  position: relative;
+  z-index: 1;
+}
+
+.agreement-page-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  color: #1d4ed8;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  margin-bottom: 14px;
+}
+
+.agreement-applicant-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 8px 12px;
+  background: rgba(248, 250, 252, 0.92);
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 9px 12px;
+  margin-bottom: 10px;
+}
+
+.ag-meta-label {
+  display: block;
+  font-size: 10.5px;
+  color: #64748b;
+  text-transform: uppercase;
+  font-weight: 600;
+  margin-bottom: 1px;
+}
+
+.agreement-applicant-grid strong {
+  font-size: 12.5px;
+  color: #0f172a;
+  word-break: break-word;
+}
+
+.agreement-intro {
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: #334155;
+  margin: 0 0 10px;
+}
+
+.agreement-rules-list {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+@media (max-width: 640px) {
+  .agreement-rules-list {
+    grid-template-columns: 1fr;
+  }
+}
+
+.agreement-rule-card {
+  background: rgba(248, 250, 252, 0.9);
+  border: 1px solid #e2e8f0;
+  border-left: 3px solid #2563eb;
+  border-radius: 8px;
+  padding: 8px 11px;
+}
+
+.agreement-rule-card.is-warning {
+  background: rgba(254, 242, 242, 0.92);
+  border-color: #fecaca;
+  border-left-color: #dc2626;
+}
+
+.agreement-rule-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.2px;
+  font-weight: 700;
+  color: #0f172a;
+  margin-bottom: 3px;
+}
+
+.rule-icon-info {
+  color: #2563eb;
+  flex-shrink: 0;
+}
+
+.rule-icon-warn {
+  color: #dc2626;
+  flex-shrink: 0;
+}
+
+.agreement-rule-card p {
+  margin: 0;
+  font-size: 11.6px;
+  line-height: 1.4;
+  color: #334155;
+}
+
+.agreement-role-section {
+  margin-top: 10px;
+  padding: 10px 12px;
+  background: rgba(239, 246, 255, 0.72);
+  border: 1px solid #dbeafe;
+  border-radius: 10px;
+}
+
+.agreement-role-section h4 {
+  margin: 0 0 5px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #1e3a8a;
+}
+
+.agreement-role-section ul {
+  margin: 0;
+  padding-left: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.agreement-role-section li {
+  font-size: 11.8px;
+  line-height: 1.4;
+  color: #1e293b;
+}
+
+.agreement-declaration-box {
+  margin-top: 10px;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 9px 12px;
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  border-radius: 10px;
+  color: #065f46;
+  font-size: 11.8px;
+  line-height: 1.45;
+}
+
+.agreement-declaration-box svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.agreement-modal-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 22px;
+  background: #ffffff;
+  border-top: 1px solid #e2e8f0;
+}
+
+.agreement-footer-left,
+.agreement-footer-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.agreement-btn-outline {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  color: #0f172a;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.agreement-btn-outline:hover {
+  background: #eff6ff;
+  border-color: #93c5fd;
+  color: #1d4ed8;
+}
+
+.agreement-btn-cancel {
+  padding: 8px 16px;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #475569;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.agreement-btn-accept {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 18px;
+  border-radius: 8px;
+  border: none;
+  background: #2563eb;
+  color: #ffffff;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.agreement-btn-accept:hover {
+  background: #1d4ed8;
+}
+
+.agreement-btn-accept.accepted {
+  background: #16a34a;
+}
+
+/* Inline Agreement Trigger Button for Creation Forms */
+.agreement-trigger-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: 10px;
+  border: 1.5px solid #2563eb;
+  background: #eff6ff;
+  color: #1d4ed8;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.agreement-trigger-btn:hover {
+  background: #dbeafe;
+}
+
+.agreement-trigger-btn.is-accepted {
+  border-color: #16a34a;
+  background: #ecfdf5;
+  color: #15803d;
+}
+

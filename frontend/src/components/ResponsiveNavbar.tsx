@@ -3,7 +3,6 @@ import { useAuth } from '../context/AuthContext';
 import {
   Menu,
   X,
-  Users,
   Sun,
   Moon,
   LogOut,
@@ -65,7 +64,7 @@ export const ResponsiveNavbar: React.FC<ResponsiveNavbarProps> = ({
 
           <div className="navbar-brand" onClick={() => onNavSelect?.('dashboard')} style={{ cursor: 'pointer' }}>
             <div className="navbar-logo-icon">
-              <Users size={20} color="#2563EB" />
+              <img src="/logo.png" alt="Labor Union Logo" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
             </div>
             <div className="navbar-brand-text">
               <span className="navbar-brand-title">Labour Union</span>

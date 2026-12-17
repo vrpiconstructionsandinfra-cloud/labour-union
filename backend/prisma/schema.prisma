@@ -157,6 +157,11 @@ model User {
   registrationIncentivesEarned   WorkerRegistrationIncentive[] @relation("AgentIncentives")
   registrationIncentiveGenerated WorkerRegistrationIncentive?   @relation("WorkerIncentive")
 
+  sipEnrollment         SipEnrollment?         @relation("WorkerSipEnrollment")
+  sipInstallments       SipInstallment[]       @relation("WorkerSipInstallments")
+  sipCommissionsEarned  SipCommission[]        @relation("SipCommissionRecipient")
+  sipWithdrawals        SipWithdrawalRequest[] @relation("WorkerSipWithdrawals")
+
   resetToken      String?
   resetTokenExpiry DateTime?
 
@@ -565,5 +570,143 @@ model WorkerRegistrationIncentive {
 
   @@index([agentId])
   @@index([createdAt])
+  @@index([status])
+}
+
+// ============================================================================
+// SIP (SYSTEMATIC INVESTMENT PLAN) SYSTEM
+// ============================================================================
+
+enum SipStatus {
+  ACTIVE
+  MATURED
+  WITHDRAWAL_REQUESTED
+  WITHDRAWN
+}
+
+enum SipPaymentType {
+  MONTHLY
+  CATCHUP
+  LUMP_SUM_1Y
+  LUMP_SUM_2Y
+  LUMP_SUM_60M
+  CONTINUATION
+}
+
+enum SipWithdrawalStatus {
+  PENDING
+  APPROVED
+  PAID
+  REJECTED
+}
+
+model SipPlan {
+  id              Int      @id @default(autoincrement())
+  name            String   @default("Worker Welfare SIP Plan")
+  monthlyAmount   Float    @default(1000)
+  tenureMonths    Int      @default(60)
+  interestPercent Float    @default(10)
+  isActive        Boolean  @default(true)
+  updatedById     Int?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  enrollments SipEnrollment[]
+}
+
+model SipEnrollment {
+  id                 Int       @id @default(autoincrement())
+  workerId           Int       @unique
+  worker             User      @relation("WorkerSipEnrollment", fields: [workerId], references: [id], onDelete: Cascade)
+  planId             Int
+  plan               SipPlan   @relation(fields: [planId], references: [id])
+
+  monthlyAmount      Float     @default(1000)
+  tenureMonths       Int       @default(60)
+  interestPercent    Float     @default(10)
+
+  totalDeposited     Float     @default(0)
+  carryForwardDue    Float     @default(0)
+  paidMonths         Int       @default(0)
+  commissionedMonths Int       @default(0)
+
+  startDate          DateTime  @default(now())
+  lastBilledMonth    String?   // YYYY-MM
+  maturityDate       DateTime
+  lockUntilDate      DateTime
+  status             SipStatus @default(ACTIVE)
+
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  installments       SipInstallment[]
+  withdrawals        SipWithdrawalRequest[]
+
+  @@index([status])
+  @@index([maturityDate])
+}
+
+model SipInstallment {
+  id                Int            @id @default(autoincrement())
+  enrollmentId      Int
+  enrollment        SipEnrollment  @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
+  workerId          Int
+  worker            User           @relation("WorkerSipInstallments", fields: [workerId], references: [id], onDelete: Cascade)
+
+  amountPaid        Float
+  paymentType       SipPaymentType @default(MONTHLY)
+  monthsCovered     Int            @default(1)
+  billingMonth      String         // YYYY-MM
+  paymentMethod     String         @default("RAZORPAY")
+  razorpayPaymentId String?
+  razorpayOrderId   String?
+  status            String         @default("PAID")
+  remarks           String?
+
+  createdAt         DateTime       @default(now())
+
+  commissions       SipCommission[]
+
+  @@index([enrollmentId])
+  @@index([workerId])
+  @@index([createdAt])
+}
+
+model SipCommission {
+  id            Int            @id @default(autoincrement())
+  installmentId Int
+  installment   SipInstallment @relation(fields: [installmentId], references: [id], onDelete: Cascade)
+  workerId      Int
+  recipientId   Int
+  recipient     User           @relation("SipCommissionRecipient", fields: [recipientId], references: [id], onDelete: Cascade)
+  recipientRole String         // AGENT, ADMIN (Super Agent), SUPER_AGENT (Super Admin)
+  amount        Float
+  units         Int            @default(1)
+  status        String         @default("CREDITED")
+  createdAt     DateTime       @default(now())
+
+  @@index([recipientId])
+  @@index([workerId])
+  @@index([installmentId])
+}
+
+model SipWithdrawalRequest {
+  id              Int                 @id @default(autoincrement())
+  enrollmentId    Int
+  enrollment      SipEnrollment       @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
+  workerId        Int
+  worker          User                @relation("WorkerSipWithdrawals", fields: [workerId], references: [id], onDelete: Cascade)
+
+  principalAmount Float
+  interestAmount  Float
+  totalPayout     Float
+  status          SipWithdrawalStatus @default(PENDING)
+  reviewedById    Int?
+  remarks         String?
+
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
+
+  @@index([workerId])
   @@index([status])
 }

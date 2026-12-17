@@ -298,7 +298,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
           {/* Top Brand Logo */}
           <div className="auth-hero-brand">
             <div className="auth-brand-logo-box">
-              <Users size={22} color="#FFFFFF" />
+              <img src="/logo.png" alt="Labor Union Logo" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
             </div>
             <div className="auth-brand-text">
               <h2>Labour Union</h2>
@@ -378,7 +378,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
             <div className="auth-card-header">
               <div className="auth-card-logo-row">
                 <div className="auth-brand-logo-box">
-                  <Users size={20} color="#FFFFFF" />
+                  <img src="/logo.png" alt="Labor Union Logo" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                 </div>
                 <div className="auth-brand-text">
                   <h3>Labour Union</h3>
@@ -667,7 +667,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
         <div className="auth-mobile-top-bar">
           <div className="auth-hero-brand">
             <div className="auth-brand-logo-box">
-              <Users size={20} color="#FFFFFF" />
+              <img src="/logo.png" alt="Labor Union Logo" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
             </div>
             <div className="auth-brand-text">
               <h2>Labour Union</h2>

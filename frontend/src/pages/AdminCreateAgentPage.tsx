@@ -26,10 +26,12 @@ import {
   Info,
   CreditCard,
   ArrowRight,
+  FileText,
 } from 'lucide-react';
 import { adminCreateAgentApi, fetchSitesApi, fetchAgentsApi } from '../services/api';
 import { initiateRazorpayCheckout } from '../utils/razorpay';
 import { getAgentRegistrationFee } from '../services/wageConfigService';
+import { AgreementModal } from '../components/AgreementModal';
 import type { SiteItem, AgentItem } from '../types';
 import './CreateAdminPage.css';
 
@@ -96,6 +98,8 @@ export const AdminCreateAgentPage: React.FC<AdminCreateAgentPageProps> = ({
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [copiedPassword, setCopiedPassword] = useState(false);
   const [createdAgent, setCreatedAgent] = useState<any | null>(null);
+  const [showAgreementModal, setShowAgreementModal] = useState(false);
+  const [agreementAccepted, setAgreementAccepted] = useState(false);
 
   // Load sites & auto-generate employee code
   useEffect(() => {
@@ -1197,6 +1201,15 @@ export const AdminCreateAgentPage: React.FC<AdminCreateAgentPageProps> = ({
           <div className="create-admin-actions">
             <button
               type="button"
+              className={`agreement-trigger-btn ${agreementAccepted ? 'is-accepted' : ''}`}
+              onClick={() => setShowAgreementModal(true)}
+              disabled={isSubmitting}
+            >
+              <FileText size={16} />
+              <span>{agreementAccepted ? 'Agreement Accepted ✓' : 'Agreement'}</span>
+            </button>
+            <button
+              type="button"
               className="btn-secondary-admin"
               onClick={onBack}
               disabled={isSubmitting}
@@ -1320,6 +1333,22 @@ export const AdminCreateAgentPage: React.FC<AdminCreateAgentPageProps> = ({
           </div>
         </div>
       </form>
+
+      <AgreementModal
+        isOpen={showAgreementModal}
+        onClose={() => setShowAgreementModal(false)}
+        onAccept={() => setAgreementAccepted(true)}
+        isAccepted={agreementAccepted}
+        roleType="AGENT"
+        applicant={{
+          name,
+          email,
+          phone,
+          designation: designation || 'Field Agent',
+          employeeCode,
+          monthlySalary: salary,
+        }}
+      />
     </div>
   );
 };

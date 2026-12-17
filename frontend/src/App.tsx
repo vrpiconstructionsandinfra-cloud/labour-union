@@ -27,6 +27,7 @@ const LeavePage = lazy(() => import('./pages/LeavePage').then(m => ({ default: m
 const PayrollPage = lazy(() => import('./pages/PayrollPage').then(m => ({ default: m.PayrollPage })));
 const WalletPage = lazy(() => import('./pages/WalletPage').then(m => ({ default: m.WalletPage })));
 const InsurancePage = lazy(() => import('./pages/InsurancePage').then(m => ({ default: m.InsurancePage })));
+const SipPage = lazy(() => import('./pages/SipPage').then(m => ({ default: m.SipPage })));
 const AgentSalaryPage = lazy(() => import('./pages/AgentSalaryPage').then(m => ({ default: m.AgentSalaryPage })));
 const SupportPage = lazy(() => import('./pages/SupportPage').then(m => ({ default: m.SupportPage })));
 const ReportsPage = lazy(() => import('./pages/ReportsPage').then(m => ({ default: m.ReportsPage })));
@@ -639,6 +640,8 @@ function MainAppContent() {
             }}
           />
         );
+      case 'sip':
+        return <SipPage user={user} />;
       case 'agent_salary':
         return <AgentSalaryPage />;
       case 'tickets':

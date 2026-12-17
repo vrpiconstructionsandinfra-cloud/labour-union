@@ -56,11 +56,12 @@
   width: 36px;
   height: 36px;
   border-radius: 10px;
-  background-color: #eff6ff;
+  background-color: #ffffff;
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid #bfdbfe;
+  overflow: hidden;
+  border: 1px solid #e2e8f0;
   flex-shrink: 0;
 }
 

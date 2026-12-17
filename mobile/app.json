@@ -1,0 +1,55 @@
+{
+  "expo": {
+    "name": "Labor Union",
+    "slug": "labor-union",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "scheme": "laborunion",
+    "splash": {
+      "backgroundColor": "#0F172A"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.vrpiconstruction.labourunion",
+      "infoPlist": {
+        "NSCameraUsageDescription": "Labor Union app needs camera access to capture worker attendance photos and scan worker QR codes.",
+        "NSPhotoLibraryUsageDescription": "Labor Union app needs photo library access to upload worker avatars and document attachments."
+      }
+    },
+    "android": {
+      "package": "com.vrpiconstruction.labourunion",
+      "permissions": [
+        "CAMERA",
+        "READ_EXTERNAL_STORAGE",
+        "WRITE_EXTERNAL_STORAGE",
+        "android.permission.CAMERA",
+        "android.permission.RECORD_AUDIO"
+      ],
+      "adaptiveIcon": {
+        "backgroundColor": "#0F172A",
+        "foregroundImage": "./assets/android-icon-foreground.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "bundler": "metro"
+    },
+    "plugins": [
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Allow Labor Union to access your camera to scan worker QR codes and verify attendance."
+        }
+      ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "7d8d0583-1631-4230-aba4-7b1353a8dde7"
+      }
+    },
+    "owner": "shiva33987"
+  }
+}

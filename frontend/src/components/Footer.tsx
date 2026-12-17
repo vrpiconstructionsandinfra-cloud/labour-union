@@ -1,5 +1,5 @@
 import React from 'react';
-import { ShieldCheck, HelpCircle } from 'lucide-react';
+import { HelpCircle } from 'lucide-react';
 import './Footer.css';
 
 interface FooterProps {
@@ -17,7 +17,7 @@ export const Footer: React.FC<FooterProps> = ({ setActiveTab }) => {
         <div className="footer-brand-col">
           <div className="footer-logo-wrap">
             <div className="footer-logo-icon">
-              <ShieldCheck size={20} />
+              <img src="/logo.png" alt="Labor Union Logo" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
             </div>
             <span className="footer-brand-name">Labor Union Management</span>
           </div>

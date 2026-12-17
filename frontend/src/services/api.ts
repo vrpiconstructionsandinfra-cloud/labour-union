@@ -1880,3 +1880,84 @@ export const fetchAgentWorkersUnderAdminApi = async (
   return res.data || [];
 };
 
+
+// ============================================================================
+// SIP (SYSTEMATIC INVESTMENT PLAN) API
+// ============================================================================
+
+export const fetchSipPlanApi = async (): Promise<any> => {
+  const res = await fetchWithAuth('/api/sip/plan');
+  return res.data ?? res;
+};
+
+export const updateSipPlanApi = async (data: {
+  name?: string;
+  monthlyAmount?: number;
+  tenureMonths?: number;
+  interestPercent: number;
+  applyToExisting?: boolean;
+}): Promise<any> => {
+  const res = await fetchWithAuth('/api/sip/plan', {
+    method: 'PUT',
+    body: JSON.stringify(data),
+  });
+  if (res.success === false) {
+    throw new Error(res.message || 'Failed to update SIP plan');
+  }
+  return res.data ?? res;
+};
+
+export const fetchMySipApi = async (): Promise<any> => {
+  const res = await fetchWithAuth('/api/sip/my');
+  return res.data ?? res;
+};
+
+export const paySipInstallmentApi = async (data: {
+  amountPaid: number;
+  paymentType?: 'MONTHLY' | 'CATCHUP' | 'LUMP_SUM_1Y' | 'LUMP_SUM_2Y' | 'LUMP_SUM_60M' | 'CONTINUATION';
+  paymentMethod?: string;
+  razorpayPaymentId?: string;
+  razorpayOrderId?: string;
+  remarks?: string;
+  workerId?: number;
+}): Promise<any> => {
+  const res = await fetchWithAuth('/api/sip/pay', {
+    method: 'POST',
+    body: JSON.stringify(data),
+  });
+  if (res.success === false) {
+    throw new Error(res.message || 'Failed to record SIP payment');
+  }
+  return res.data ?? res;
+};
+
+export const requestSipWithdrawalApi = async (remarks?: string): Promise<any> => {
+  const res = await fetchWithAuth('/api/sip/withdraw', {
+    method: 'POST',
+    body: JSON.stringify({ remarks }),
+  });
+  if (res.success === false) {
+    throw new Error(res.message || 'Failed to request SIP withdrawal');
+  }
+  return res.data ?? res;
+};
+
+export const fetchAllSipsApi = async (): Promise<any> => {
+  const res = await fetchWithAuth('/api/sip/all');
+  return res.data ?? res;
+};
+
+export const reviewSipWithdrawalApi = async (
+  id: number,
+  status: 'APPROVED' | 'PAID' | 'REJECTED',
+  remarks?: string
+): Promise<any> => {
+  const res = await fetchWithAuth(`/api/sip/withdraw/${id}`, {
+    method: 'PATCH',
+    body: JSON.stringify({ status, remarks }),
+  });
+  if (res.success === false) {
+    throw new Error(res.message || 'Failed to update withdrawal status');
+  }
+  return res.data ?? res;
+};

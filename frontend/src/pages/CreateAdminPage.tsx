@@ -28,11 +28,13 @@ import {
   Trash2,
   Image as ImageIcon,
   Receipt,
-  CreditCard
+  CreditCard,
+  FileText
 } from 'lucide-react';
 import { createAdminApi, fetchAgentsApi, fetchAdminsApi } from '../services/api';
 import type { AgentItem } from '../types';
 import { UserAvatar } from '../components/UserAvatar';
+import { AgreementModal } from '../components/AgreementModal';
 import { getAdminRegistrationFee, fetchWageConfigApi } from '../services/wageConfigService';
 import { initiateRazorpayCheckout } from '../utils/razorpay';
 import './CreateAdminPage.css';
@@ -133,6 +135,8 @@ export const CreateAdminPage: React.FC<CreateAdminPageProps> = ({
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [copiedPassword, setCopiedPassword] = useState(false);
   const [createdAdmin, setCreatedAdmin] = useState<any | null>(null);
+  const [showAgreementModal, setShowAgreementModal] = useState(false);
+  const [agreementAccepted, setAgreementAccepted] = useState(false);
 
   // Auto-generate employee code on load
   useEffect(() => {
@@ -1635,6 +1639,15 @@ export const CreateAdminPage: React.FC<CreateAdminPageProps> = ({
           <div className="create-admin-actions">
             <button
               type="button"
+              className={`agreement-trigger-btn ${agreementAccepted ? 'is-accepted' : ''}`}
+              onClick={() => setShowAgreementModal(true)}
+              disabled={isSubmitting}
+            >
+              <FileText size={16} />
+              <span>{agreementAccepted ? 'Agreement Accepted ✓' : 'Agreement'}</span>
+            </button>
+            <button
+              type="button"
               className="btn-secondary-admin"
               onClick={() => onNavigateTab && onNavigateTab('admins')}
               disabled={isSubmitting}
@@ -1759,6 +1772,22 @@ export const CreateAdminPage: React.FC<CreateAdminPageProps> = ({
           </div>
         </div>
       </form>
+
+      <AgreementModal
+        isOpen={showAgreementModal}
+        onClose={() => setShowAgreementModal(false)}
+        onAccept={() => setAgreementAccepted(true)}
+        isAccepted={agreementAccepted}
+        roleType="SUPER_AGENT"
+        applicant={{
+          name,
+          email,
+          phone,
+          designation: designation || 'Area Administrator',
+          employeeCode,
+          monthlySalary: salary,
+        }}
+      />
     </div>
   );
 };

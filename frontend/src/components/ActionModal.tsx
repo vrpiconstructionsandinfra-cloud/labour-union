@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { X, Check, Search, AlertCircle, Loader2, Bell, Send, CheckCheck, Megaphone, Calendar, DollarSign, Wallet, MessageSquare, Paperclip, UploadCloud, Trash2, Clock, Building2, FileSpreadsheet, Camera, Eye, EyeOff, RefreshCw, CreditCard, CheckCircle2, IndianRupee, Receipt, UserCheck } from 'lucide-react';
+import { X, Check, Search, AlertCircle, Loader2, Bell, Send, CheckCheck, Megaphone, Calendar, DollarSign, Wallet, MessageSquare, Paperclip, UploadCloud, Trash2, Clock, Building2, FileSpreadsheet, Camera, Eye, EyeOff, RefreshCw, CreditCard, CheckCircle2, IndianRupee, Receipt, UserCheck, FileText } from 'lucide-react';
 import {
   registerUserApi,
   updateUserApi,
@@ -37,6 +37,7 @@ import { getSocket } from '../services/socket';
 import { UserAvatar } from './UserAvatar';
 import { getWageConfig, getTradeWage } from '../services/wageConfigService';
 import { initiateRazorpayCheckout } from '../utils/razorpay';
+import { AgreementModal } from './AgreementModal';
 import './ActionModal.css';
 
 interface ActionModalProps {
@@ -252,6 +253,8 @@ export const ActionModal: React.FC<ActionModalProps> = ({
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
   const [employeeCode, setEmployeeCode] = useState('');
+  const [showAgreementModal, setShowAgreementModal] = useState(false);
+  const [agreementAccepted, setAgreementAccepted] = useState(false);
   const [designation, setDesignation] = useState('');
   const [password, setPassword] = useState('');
 
@@ -473,6 +476,8 @@ export const ActionModal: React.FC<ActionModalProps> = ({
         setDesignation('');
         setWorkerAvatar('');
         setSelectedSiteId('');
+        setAgreementAccepted(false);
+        setShowAgreementModal(false);
         setIsEmailVerified(false);
         setVerificationOtp('');
         setIsSendingOtp(false);
@@ -1075,6 +1080,7 @@ export const ActionModal: React.FC<ActionModalProps> = ({
       if (phone.trim().length < 10) { setErrorMsg('Phone Number must contain at least 10 digits.'); return; }
       if (!password) { setErrorMsg('Password is required.'); return; }
       if (password.length < 6) { setErrorMsg('Password must be at least 6 characters long.'); return; }
+      if (!agreementAccepted) { setErrorMsg('Please review and accept the Field Agent Agreement before registering.'); return; }
 
       const regFeeNum = collectRegistrationFee ? Number(registrationFee) : 0;
       if (collectRegistrationFee && (isNaN(regFeeNum) || regFeeNum < 0)) {
@@ -3104,6 +3110,15 @@ export const ActionModal: React.FC<ActionModalProps> = ({
                 </div>
 
                 <div className="modal-footer mt-12">
+                  <button
+                    type="button"
+                    className={`agreement-trigger-btn ${agreementAccepted ? 'is-accepted' : ''}`}
+                    onClick={() => setShowAgreementModal(true)}
+                    disabled={isLoading}
+                  >
+                    <FileText size={16} />
+                    <span>{agreementAccepted ? 'Agreement Accepted ✓' : 'Agreement'}</span>
+                  </button>
                   <button type="button" className="btn-cancel" onClick={onClose} disabled={isLoading}>
                     Cancel
                   </button>
@@ -3968,6 +3983,20 @@ export const ActionModal: React.FC<ActionModalProps> = ({
           </form>
         )}
       </div>
+      <AgreementModal
+        isOpen={showAgreementModal}
+        onClose={() => setShowAgreementModal(false)}
+        onAccept={() => setAgreementAccepted(true)}
+        isAccepted={agreementAccepted}
+        roleType="AGENT"
+        applicant={{
+          name,
+          email,
+          phone,
+          designation: designation || 'Field Agent',
+          employeeCode,
+        }}
+      />
     </div>
   );
 

@@ -20,8 +20,10 @@ import {
   UserCheck,
   Sliders,
   Lock,
-  Coins
+  Coins,
+  FileText
 } from 'lucide-react';
+import { AgreementModal } from '../components/AgreementModal';
 import {
   registerUserApi,
   fetchSitesApi,
@@ -95,6 +97,8 @@ export const RegisterWorkerPage: React.FC<RegisterWorkerPageProps> = ({
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [isSuccess, setIsSuccess] = useState(false);
   const [createdWorkerDetails, setCreatedWorkerDetails] = useState<any>(null);
+  const [showAgreementModal, setShowAgreementModal] = useState(false);
+  const [agreementAccepted, setAgreementAccepted] = useState(false);
 
   const generateAutoPassword = () => {
     const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -202,7 +206,7 @@ export const RegisterWorkerPage: React.FC<RegisterWorkerPageProps> = ({
       streamRef.current = stream;
       if (videoRef.current) {
         videoRef.current.srcObject = stream;
-        videoRef.current.play().catch(() => {});
+        videoRef.current.play().catch(() => { });
       }
       setIsCameraActive(true);
     } catch (err: any) {
@@ -1101,6 +1105,16 @@ export const RegisterWorkerPage: React.FC<RegisterWorkerPageProps> = ({
             <div className="reg-submit-bar">
               <button
                 type="button"
+                className={`agreement-trigger-btn ${agreementAccepted ? 'is-accepted' : ''}`}
+                onClick={() => setShowAgreementModal(true)}
+                disabled={isLoading}
+              >
+                <FileText size={16} />
+                <span>{agreementAccepted ? 'Agreement Accepted ✓' : 'Agreement'}</span>
+              </button>
+
+              <button
+                type="button"
                 className="reg-btn-cancel"
                 onClick={() => onNavigateTab ? onNavigateTab('workers') : undefined}
                 disabled={isLoading}
@@ -1133,6 +1147,25 @@ export const RegisterWorkerPage: React.FC<RegisterWorkerPageProps> = ({
           </div>
         </div>
       </form>
+
+      <AgreementModal
+        isOpen={showAgreementModal}
+        onClose={() => setShowAgreementModal(false)}
+        onAccept={() => setAgreementAccepted(true)}
+        isAccepted={agreementAccepted}
+        roleType="WORKER"
+        applicant={{
+          name,
+          email,
+          phone,
+          designation: designation || 'Union Worker',
+          employeeCode,
+          monthlySalary:
+            wageType === 'DAILY'
+              ? (Number(dailyWageRate) || 850) * 30
+              : Number(monthlySalaryRate) || 25500,
+        }}
+      />
     </div>
   );
 };

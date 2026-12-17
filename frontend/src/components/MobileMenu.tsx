@@ -68,7 +68,7 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({
         <div className="mobile-menu-header">
           <div className="mobile-menu-brand">
             <div className="mobile-menu-logo">
-              <Users size={18} color="#2563EB" />
+              <img src="/logo.png" alt="Labor Union Logo" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
             </div>
             <div>
               <h3 className="mobile-menu-title">Labour Union</h3>

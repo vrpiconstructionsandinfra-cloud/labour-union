@@ -62,11 +62,8 @@ export const ResetPasswordPage: React.FC<ResetPasswordPageProps> = ({
         <div className="hero-bg-image"></div>
         <div className="hero-content">
           <div className="hero-brand">
-            <div className="brand-logo-icon">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M16 21V19C16 17.9391 15.5786 16.9217 14.8284 16.1716C14.0783 15.4214 13.0609 15 12 15C10.9391 15 9.92172 15.4214 9.17157 16.1716C8.42143 16.9217 8 17.9391 8 19V21" stroke="white" strokeWidth="2"/>
-                <path d="M12 11C13.6569 11 15 9.65685 15 8C15 6.34315 13.6569 5 12 5C10.3431 5 9 6.34315 9 8C9 9.65685 10.3431 11 12 11Z" stroke="white" strokeWidth="2"/>
-              </svg>
+            <div className="brand-logo-icon" style={{ background: '#FFFFFF', overflow: 'hidden', borderRadius: '12px', width: '44px', height: '44px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <img src="/logo.png" alt="Labor Union Logo" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
             </div>
             <div className="brand-title-wrap">
               <h2>Labor Union</h2>

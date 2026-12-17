@@ -20,6 +20,7 @@ import sitePaymentRoutes from "./sitePayment.routes";
 import settingsRoutes from "./settings.routes";
 import incentiveRoutes from "./incentive.routes";
 import adminRoutes from "./admin.routes";
+import sipRoutes from "./sip.routes";
 import {
   createRazorpayOrder,
   verifyRazorpayPayment,
@@ -53,5 +54,6 @@ router.use("/enquiries", enquiryRoutes);
 router.use("/settings", settingsRoutes);
 router.use("/incentives", incentiveRoutes);
 router.use("/admins", adminRoutes);
+router.use("/sip", sipRoutes);
 
 export default router;
