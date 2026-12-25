@@ -154,13 +154,11 @@ export const LoginPage: React.FC<LoginPageProps> = ({
       return;
     }
     if (hostname === 'localhost' || hostname === '127.0.0.1') {
-      window.history.replaceState({}, '', `/admin/login${query}`);
+      window.history.replaceState({}, '', `/superadmin${query}`);
       window.dispatchEvent(new Event('popstate'));
     } else {
-      const parts = hostname.split('.');
-      const adminDomain = parts.length > 2 ? `admin.${parts.slice(-2).join('.')}` : `admin.${hostname}`;
-      const port = window.location.port ? `:${window.location.port}` : '';
-      window.location.href = `${protocol}//${adminDomain}${port}/${query}`;
+      window.history.replaceState({}, '', `/superadmin${query}`);
+      window.dispatchEvent(new Event('popstate'));
     }
   };
 

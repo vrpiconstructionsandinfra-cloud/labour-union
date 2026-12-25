@@ -359,7 +359,12 @@ function MainAppContent() {
   // ── Admin Subdomain & Dedicated Admin Login Routing ──────────────────────
   const hostname = window.location.hostname.toLowerCase();
   const isAdminSubdomain = hostname.startsWith('admin.') || hostname === 'admin.localhost';
-  const isAdminLoginPath = currentPath === '/admin/login' || currentPath === '/admin-login' || currentPath === '/admin';
+  const isAdminLoginPath =
+    currentPath === '/admin/login' ||
+    currentPath === '/admin-login' ||
+    currentPath === '/admin' ||
+    currentPath === '/superadmin' ||
+    currentPath === '/superadmin/login';
   const isAdminPortalRoute = isAdminSubdomain || isAdminLoginPath;
 
   if (isAdminPortalRoute) {
@@ -368,7 +373,18 @@ function MainAppContent() {
         <Suspense fallback={<PageFallback />}>
           <AdminLoginPage
             onSuccessNavigate={() => {
-              if (isAdminSubdomain) {
+              const savedUser = (() => {
+                try {
+                  return JSON.parse(sessionStorage.getItem('user') || localStorage.getItem('user') || 'null');
+                } catch {
+                  return null;
+                }
+              })();
+              const loggedRole = savedUser?.role;
+              if (loggedRole === 'SUPER_AGENT') {
+                window.history.pushState({}, '', '/');
+                window.dispatchEvent(new Event('popstate'));
+              } else if (isAdminSubdomain) {
                 window.location.hash = '#admin_portal';
                 window.dispatchEvent(new Event('hashchange'));
               } else {
@@ -391,7 +407,7 @@ function MainAppContent() {
       );
     }
 
-    if (role !== 'ADMIN') {
+    if (role !== 'ADMIN' && role !== 'SUPER_AGENT') {
       // If user is already authenticated (e.g. as SUPER_AGENT) on the main domain (localhost or my-dailywork.com),
       // pressing the browser Back button into /admin/login should automatically bounce back to main portal!
       if (!isAdminSubdomain) {

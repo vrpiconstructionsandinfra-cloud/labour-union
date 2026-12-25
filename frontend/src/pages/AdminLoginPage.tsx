@@ -75,11 +75,11 @@ export const AdminLoginPage: React.FC<AdminLoginPageProps> = ({
       const res = await loginApi(email.trim(), password, 'ADMIN');
 
       const role = String(res.user?.role || '');
-      const isAuthorized = role === 'ADMIN';
+      const isAuthorized = role === 'ADMIN' || role === 'SUPER_AGENT';
 
       if (!isAuthorized) {
         setErrorMessage(
-          'Access Denied: Only Area Administrators can access this portal. Super Agents, field agents, and workers must use the Main Portal.'
+          'Access Denied: Only Super Admins and Area Administrators can access this portal. Field agents and workers must use the Main Portal.'
         );
         setLoading(false);
         return;

@@ -1502,7 +1502,7 @@ export const CreateAdminPage: React.FC<CreateAdminPageProps> = ({
                       <input
                         type="number"
                         min="0"
-                        step="100"
+                        step="1"
                         required={collectRegFee}
                         placeholder="e.g. 2500"
                         value={adminRegFee}

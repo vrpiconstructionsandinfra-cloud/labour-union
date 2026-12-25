@@ -1135,7 +1135,7 @@ export const AdminCreateAgentPage: React.FC<AdminCreateAgentPageProps> = ({
                   <input
                     type="number"
                     min="0"
-                    step="100"
+                    step="1"
                     placeholder="1000"
                     value={registrationFee}
                     onChange={(e) => setRegistrationFee(e.target.value)}

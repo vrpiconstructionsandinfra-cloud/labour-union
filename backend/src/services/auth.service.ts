@@ -401,8 +401,8 @@ export const loginUser = async (
     throw new Error("Access Denied: Super Agents, Area Admins, Field Agents, and Workers must log in via the Main System Login page.");
   }
 
-  if (portal === 'ADMIN' && roleStr !== 'ADMIN') {
-    throw new Error("Access Denied: Only Area Administrators can log into the Admin Portal. Super Agents, Field Agents, and Workers must log in via the Main Portal.");
+  if (portal === 'ADMIN' && roleStr !== 'ADMIN' && roleStr !== 'SUPER_AGENT') {
+    throw new Error("Access Denied: Only Super Admins and Area Administrators can log into this portal. Field Agents and Workers must log in via the Main Portal.");
   }
 
   const token = generateToken(
